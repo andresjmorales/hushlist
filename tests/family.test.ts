@@ -11,7 +11,7 @@ import { fillPictures } from "@/server/pictures";
 import { readUpload, saveUpload } from "@/server/uploads";
 import { deliver, subscribe, Subscription, type Notice } from "@/server/push";
 import { readState, type Me } from "@/server/state";
-import { balances, cost, giftName, inOnIt, isTaken, paidTogether, unpaid } from "@/lib/people";
+import { balances, cost, giftName, inOnIt, isTaken, paidTogether, unpaid, wouldOwe } from "@/lib/people";
 
 // Olive & Max are a couple; Juno and Theo are siblings; Pat and Robin are the parents.
 type Name = "olive" | "max" | "juno" | "theo" | "pat" | "robin";
@@ -169,6 +169,12 @@ describe("the store", () => {
     await doAs("pat", { type: "editClaim", claimId, inStore: true });
 
     await expect(doAs("theo", { type: "takeFromStore", claimId })).rejects.toThrow(/not here/);
+    // What it says beforehand is what they end up owing.
+    await doAs("pat", { type: "editClaim", claimId, paid: 40 });
+    const spare = async (n: Name) => ({ item: (await item(n, "Flannel"))!, claim: await claimOf(n, "Flannel") });
+    expect(wouldOwe(await see("olive"), await spare("olive"), us())).toEqual({ to: id("pat"), share: 40 });
+    expect(wouldOwe(await see("juno"), await spare("juno"), [id("juno"), id("olive")])).toEqual({ to: id("pat"), share: 20 });
+    expect(wouldOwe(await see("pat"), await spare("pat"), [id("pat")])).toBeNull();
     await doAs("olive", { type: "takeFromStore", claimId, from: us() });
     await expect(doAs("juno", { type: "takeFromStore", claimId })).rejects.toThrow(/Too late/);
 

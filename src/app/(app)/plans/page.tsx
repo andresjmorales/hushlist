@@ -46,15 +46,15 @@ export default function Plans() {
   return (
     <div className="stack-lg">
       <div className="spread">
-        <h1>Gift plans</h1>
+        <h1>{group ? `Gifts from ${group.name}` : whose === "all" ? "Gifts from everyone" : "Gifts you're giving"}</h1>
         {groups.length > 1 ? (
-          <select className="auto" aria-label="Whose plans" value={group?.id ?? whose} onChange={(e) => setPicked(e.target.value)}>
+          <select className="auto" aria-label="Whose gifts" value={group?.id ?? whose} onChange={(e) => setPicked(e.target.value)}>
             {groups.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
             <option value="me">Just me</option>
             <option value="all">Everyone</option>
           </select>
         ) : (
-          <div className="seg" role="group" aria-label="Whose plans">
+          <div className="seg" role="group" aria-label="Whose gifts">
             {groups.map((u) => <button key={u.id} aria-pressed={group?.id === u.id} onClick={() => setPicked(u.id)}>{u.name}</button>)}
             <button aria-pressed={whose === "me"} onClick={() => setPicked("me")}>Just me</button>
             <button aria-pressed={whose === "all"} onClick={() => setPicked("all")}>Everyone</button>
@@ -62,7 +62,7 @@ export default function Plans() {
         )}
       </div>
 
-      {rows.length === 0 && <div className="empty"><p>No plans yet. Open someone&apos;s list and claim a gift, or add a surprise of your own.</p><Link className="btn" href="/">Pick someone</Link></div>}
+      {rows.length === 0 && <div className="empty"><p>Nothing here yet. Open someone&apos;s list and claim a gift, or add a surprise of your own.</p><Link className="btn" href="/">Pick someone</Link></div>}
       {none.length > 0 && rows.length > 0 && <p>Nothing yet for <b>{label(s, none)}</b>.</p>}
 
       {withGifts.map((g) => (
@@ -82,7 +82,7 @@ export default function Plans() {
                     {cost(item, claim) !== null && <span>{money(cost(item, claim)!)}</span>}
                     {!justUs && <span>from {label(s, inIds, { you: true }).replace(/^You/, "you")}</span>}
                     <DeliveryChip claim={claim} />
-                    {claim.inStore && <span className="chip hot">In the store</span>}
+                    {claim.inStore && <span className="chip hot">Spare gift</span>}
                     {item.withdrawn && <span className="chip hot">Taken off the wishlist</span>}
                     {claim.note && <span>{claim.note}</span>}
                   </div>
@@ -120,7 +120,7 @@ export default function Plans() {
           <ToShip rows={owed} done />
         </section>
       )}
-      {owing && <div className="nudge spread"><p className="grow">Some of these are split with other people.</p><Link className="btn" href="/settle">Settle up</Link></div>}
+      {owing && <div className="nudge spread"><p className="grow">You have gifts to settle up with other people.</p><Link className="btn" href="/settle">Settle up</Link></div>}
       <Past />
     </div>
   );

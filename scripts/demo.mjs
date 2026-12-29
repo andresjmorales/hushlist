@@ -91,7 +91,7 @@ await add("Max", ["Theo"], "idea", [{ title: "Enamel mug", price: 12 }], { audie
 await add("Juno", ["Theo"], "idea", [{ title: "Trail map of the state park", price: 15 }]);
 
 const sansTheo = { type: "say", kind: "sans", memberIds: [id.Theo] };
-await as("Mom", { ...sansTheo, body: "I bought a few things off the list already. Store is open!" });
+await as("Mom", { ...sansTheo, body: "I bought a few things off the list already. The extras are in Spare gifts if anyone wants to give one" });
 await as("Juno", { ...sansTheo, body: "How big is the tent? I could go in on it", itemId: (await find("Juno", "Two-person tent")).id });
 await as("Dad", { ...sansTheo, body: "Is anyone doing the pan?" });
 await as("Juno", { type: "say", kind: "dm", memberIds: [id.Olive, id.Juno], body: "Want to split something for Mom & Dad?" });

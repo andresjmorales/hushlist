@@ -18,11 +18,11 @@ One place for everyone's wishlists, instead of a pile of docs and a group chat f
 - **Go in together.** Ask specific people, or let anyone join.
 - **Gift groups.** Couples and households can claim gifts as one, keep private ideas, and be given shared gifts. Siblings, or any other group, can claim as one too, and still settle up with whoever paid. You can be in several, and still give on your own.
 - **Claim for someone else** when they've told you what they're getting but won't be putting it in themselves.
-- **The store.** Bought too much? Put it out, and someone else can take it over as their gift. It keeps track of who still owes whom.
+- **Spare gifts.** Bought more than you need to give? Someone else can take one over, give it as theirs and pay you back. Nothing is sold in the app; it only keeps track of who still owes whom.
 - **Events.** Christmas, a birthday, anything with gifts, and more than one at once. Afterwards an organizer wraps it up: what was given leaves the wishlists, and the rest carries over to the next one.
 - **Settling up.** Say who paid and what it really came to, and it adds up who owes whom.
 - **Surprises that aren't on a list**, visible to everyone else, only to you and your partner, or only to you.
-- **In person, shipped ahead, or card now and ship later.** Print a card for the day when the gift comes afterwards. Gift plans lists what still has to ship, with addresses and when people would like it delivered.
+- **In person, shipped ahead, or card now and ship later.** Print a card for the day when the gift comes afterwards. Gifts you're giving lists what still has to ship, with addresses and when people would like it delivered.
 - **On your phone.** Install it from the browser and turn on notifications. They never name a gift or quote a message, in case someone sees your screen. On iPhones and iPads, add it to the Home Screen first.
 
 ## Put it online

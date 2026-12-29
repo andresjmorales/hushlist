@@ -105,7 +105,7 @@ export function ThisDevice() {
       {env && !env.push && !needsHomeScreen && <p className="muted">This browser can&apos;t show notifications.</p>}
       {env?.push && !needsHomeScreen && info && (
         <div className="spread">
-          <p className="grow">{info.on ? "Notifications are on." : "Get a notification for messages, joint gifts and the store."} <span className="muted">They never name the gift, in case someone sees your screen.</span></p>
+          <p className="grow">{info.on ? "Notifications are on." : "Get a notification for messages, joint gifts and spare gifts."} <span className="muted">They never name the gift, in case someone sees your screen.</span></p>
           <button className={`btn${info.on ? "" : " primary"}`} disabled={busy} onClick={info.on ? turnOff : turnOn}>{info.on ? "Turn off" : "Turn on notifications"}</button>
         </div>
       )}
