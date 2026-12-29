@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { byId, canRun, canTakeOff, cost, current, eventFor, freeOptions, giftName, giversIn, inEvent, isFirm, isTaken, label, liveOptions, money, openEvents, parsePrice, us, usualWay, waysToGive, type From } from "@/lib/people";
+import { byId, canRun, canTakeOff, cost, current, eventFor, freeOptions, giftName, giversIn, inEvent, isFirm, isTaken, label, liveOptions, money, openEvents, parsePrice, us, usualWay, waysToGive, wouldOwe, type From, type Row } from "@/lib/people";
 import type { Claim, Item, Status } from "@/lib/types";
 import { shopName } from "@/lib/shop";
 import { Confirm, DeliveryChip, ForEvent, GiveAs, HowGiven, Linked, Menu, PickPeople, Picture, Swatches, Swatch, useEventsFor, WhoPaid } from "./bits";
@@ -14,9 +15,14 @@ export function StatusChip({ claim }: { claim: Claim }) {
   return <span className={`chip ${claim.status}`}>{STATUS[claim.status]}</span>;
 }
 
-export function ItemTitle({ item, claim }: { item: Item; claim?: Claim }) {
+/** Where to buy it: the option they picked, if it has a link of its own. */
+function linkTo(item: Item, claim?: Claim): string | null {
   const picked = item.options.filter((o) => claim?.optionIds.includes(o.id));
-  const url = (picked.length === 1 && picked[0].url) || item.url;
+  return (picked.length === 1 && picked[0].url) || item.url;
+}
+
+export function ItemTitle({ item, claim }: { item: Item; claim?: Claim }) {
+  const url = linkTo(item, claim);
   const name = giftName(item, claim);
   return url ? <a href={url} target="_blank" rel="noreferrer noopener">{name}</a> : <>{name}</>;
 }
@@ -169,12 +175,27 @@ export function Gift({ item, viewing }: { item: Item; viewing: string[] }) {
         <Confirm title={`Remove ${giftName(item)}?`} yes="Remove it" onYes={remove} onClose={() => setRemoving(false)}>
           {forMe ? <p>It comes off your wishlist. If anyone happens to be getting it already, they&apos;ll be told.</p>
             : othersIn ? <p>It comes off {label(s, item.recipients)}&apos;s wishlist, and whoever&apos;s getting it will be told. It stays here, marked, until they decide what to do with it.</p>
-            : <p>It goes away for everyone{myClaim && ", and off your gift plans"}.</p>}
+            : <p>It goes away for everyone{myClaim && ", and you won't be giving it any more"}.</p>}
           <p className="small muted">You can put it back for 30 days, from the bottom of this page.</p>
         </Confirm>
       )}
       {editing && <ItemForm item={item} recipients={item.recipients} onClose={() => setEditing(false)} />}
     </li>
+  );
+}
+
+/** Who bought a spare gift, and what taking it over would mean. */
+export function SpareTerms({ item, claim, from }: Row & { from: string[] }) {
+  const { s } = useFamily();
+  const full = cost(item, claim);
+  const owe = wouldOwe(s, { item, claim }, from);
+  const buyer = claim.boughtBy === s.me ? "You" : claim.boughtBy ? byId(s, claim.boughtBy)?.name : label(s, giversIn(claim));
+  const to = owe?.to ? byId(s, owe.to)?.name : "whoever paid";
+  return (
+    <p className="small">
+      {buyer} already bought this{full !== null && ` for ${money(full)}`}.{" "}
+      {!owe ? "There's nothing to pay back." : owe.share === null ? `You'd owe ${to} what it cost.` : `You'd owe ${to} ${owe.share === full ? "for it" : money(owe.share)}.`}
+    </p>
   );
 }
 
@@ -193,6 +214,7 @@ export function ClaimBox({ claim, item }: { claim: Claim; item: Item }) {
   const way = ways.find((w) => w.id === (fromPick ?? usualWay(s, ways)));
   const from = way ? way.ids : [s.me];
   const runs = canRun(s, claim);
+  const link = linkTo(item, claim);
   const canAsk = current(s).some((m) => !item.recipients.includes(m.id) && !inIds.includes(m.id));
 
   return (
@@ -207,7 +229,7 @@ export function ClaimBox({ claim, item }: { claim: Claim; item: Item }) {
           {claim.optionIds.length === 0 && liveOptions(item).length > 1 && <span className="small muted">Not sure which one yet</span>}
           <DeliveryChip claim={claim} />
           {what && <span className="chip">{what.name}</span>}
-          {claim.inStore && <span className="chip hot">In the store</span>}
+          {claim.inStore && <span className="chip hot">Spare gift</span>}
           {claim.openToJoin && <span className="chip hot">Room for more people</span>}
         </div>
         {runs && (
@@ -222,10 +244,18 @@ export function ClaimBox({ claim, item }: { claim: Claim; item: Item }) {
 
       {invite && <InviteAnswer claim={claim} />}
 
+      {amIn && !open && claim.status === "committed" && !item.withdrawn && (
+        <div className="row small">
+          <span>{link ? <>Buy it at <a href={link} target="_blank" rel="noreferrer noopener">{shopName(link)}</a>, then</> : "Once you've bought it,"}</span>
+          <button className="btn sm" disabled={busy} onClick={() => act({ type: "editClaim", claimId: claim.id, status: "purchased" })}>Mark it as purchased</button>
+        </div>
+      )}
+
+      {!amIn && !invite && claim.inStore && <SpareTerms item={item} claim={claim} from={from} />}
       {!amIn && !invite && (
         <div className="row">
           {(claim.inStore || claim.openToJoin) && <GiveAs ways={ways} value={way?.id ?? "me"} onChange={setFrom} />}
-          {claim.inStore && <button className="btn strong sm" disabled={busy} onClick={() => act({ type: "takeFromStore", claimId: claim.id, from, eventId: eventFor(s, item.recipients, event) })}>Take it</button>}
+          {claim.inStore && <button className="btn strong sm" disabled={busy} onClick={() => act({ type: "takeFromStore", claimId: claim.id, from, eventId: eventFor(s, item.recipients, event) })}>{from.length > 1 ? "We'll" : "I'll"} give this</button>}
           {claim.openToJoin && <button className="btn strong sm" disabled={busy} onClick={() => act({ type: "joinClaim", claimId: claim.id, from })}>Join in</button>}
           <button className="btn sm" onClick={() => openRoom({ kind: "dm", ids: [...new Set([s.me, ...inIds])] }, item)}>Message {label(s, inIds)}</button>
         </div>
@@ -331,9 +361,9 @@ function ClaimControls({ claim, item, together }: { claim: Claim; item: Item; to
         <input value={note} maxLength={500} placeholder="Got the blue one, arrives Friday" onChange={(e) => setNote(e.target.value)} onBlur={() => note !== claim.note && edit({ note })} />
       </label>
       <div className="row">
-        {claim.status !== "given" && (claim.inStore
-          ? <button className="btn sm" disabled={busy} onClick={() => edit({ inStore: false })}>Take it out of the store</button>
-          : <button className="btn sm" disabled={busy} onClick={() => edit({ inStore: true })}>Put it in the store</button>)}
+        {claim.status === "purchased" && (claim.inStore
+          ? <button className="btn sm" disabled={busy} onClick={() => edit({ inStore: false })}>Stop offering it</button>
+          : <button className="btn sm" disabled={busy} onClick={() => edit({ inStore: true })}>Let someone else give it</button>)}
         {!amIn ? <button className="btn sm danger" disabled={busy} onClick={() => leave(ours)}>{ours.length > 1 ? "Take them off" : `Take ${byId(s, ours[0])?.name} off`}</button> : (
           <>
             {ours.length > 1 && <button className="btn sm danger" disabled={busy} onClick={() => leave(ours)}>We&apos;re not getting this</button>}
@@ -341,7 +371,7 @@ function ClaimControls({ claim, item, together }: { claim: Claim; item: Item; to
           </>
         )}
       </div>
-      {!claim.inStore && claim.status !== "given" && <p className="small muted">The store is for things you&apos;ve bought and would let someone else give instead.</p>}
+      {!claim.inStore && claim.status === "purchased" && <p className="small muted">Don&apos;t need to give it after all? Offer it in <Link href="/store">Spare gifts</Link>, and someone else can take it over and pay you back.</p>}
     </div>
   );
 }

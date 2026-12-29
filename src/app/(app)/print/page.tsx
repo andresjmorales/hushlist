@@ -16,7 +16,7 @@ export default function Print() {
   return (
     <div className="stack-lg">
       <div className="stack no-print">
-        <Link href="/plans" className="small">Back to gift plans</Link>
+        <Link href="/plans" className="small">Back to gifts you&apos;re giving</Link>
         <h1>Cards to hand over</h1>
         <p className="muted">One card per gift that&apos;s being shipped later. Print, cut, and hand them over on the day. Four fit on a page.</p>
         <label className="check"><input type="checkbox" checked={every} onChange={(e) => setEvery(e.target.checked)} />Include my other gifts too</label>

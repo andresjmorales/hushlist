@@ -151,6 +151,13 @@ export function paidTogether(s: State) {
   }
   return [...groups.values()].map((g) => ({ ...g, paid: g.paid.sort((a, b) => b.total - a.total) }));
 }
+/** What we'd owe if we took over a spare gift. Null when the buyer is one of us. */
+export function wouldOwe(s: State, { item, claim }: Row, from: string[]): { to: string | null; share: number | null } | null {
+  const ours = purse(s, s.me);
+  if (claim.boughtBy && purse(s, claim.boughtBy) === ours) return null;
+  const full = cost(item, claim);
+  return { to: claim.boughtBy, share: full === null ? null : cents((full * from.filter((m) => purse(s, m) === ours).length) / from.length) };
+}
 /** Whoever these are about, without anyone who's getting one of the gifts and mustn't hear of it. */
 export function inOnIt(ids: string[], rows: Row[]): string[] {
   const left = ids.filter((m) => !rows.some((r) => r.item.recipients.includes(m)));

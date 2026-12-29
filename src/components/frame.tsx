@@ -11,7 +11,7 @@ import { useFamily } from "./family";
 import { MemberForm, PinForm, PinGate } from "./person-forms";
 import { RoomView, roomTitle, unreadIn } from "./room";
 
-const TITLES: Record<string, string> = { "/plans": "Gift plans", "/store": "The store", "/chats": "Messages", "/people": "Family", "/settle": "Settle up", "/settings": "Settings", "/print": "Cards to hand over" };
+const TITLES: Record<string, string> = { "/plans": "Gifts you're giving", "/store": "Spare gifts", "/chats": "Messages", "/people": "Family", "/settle": "Settle up", "/settings": "Settings", "/print": "Cards to hand over" };
 
 /** What the browser calls this page, in tabs and history. */
 function pageTitle(s: State, path: string): string {
@@ -28,8 +28,8 @@ export function Frame({ children }: { children: React.ReactNode }) {
   const inStore = s.items.flatMap((i) => i.claims ?? []).filter((c) => c.inStore).length;
   const nav = [
     { href: "/", text: "Home", short: "Home" },
-    { href: "/plans", text: "Gift plans", short: "Plans" },
-    { href: "/store", text: "The store", short: "Store", count: inStore, soft: true },
+    { href: "/plans", text: "Gifts you're giving", short: "Giving" },
+    { href: "/store", text: "Spare gifts", short: "Spares", count: inStore, soft: true },
     { href: "/chats", text: "Messages", short: "Messages", count: unread },
     { href: "/people", text: "Family", short: "Family" },
   ];

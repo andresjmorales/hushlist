@@ -65,7 +65,7 @@ function Events() {
       {closing && (
         <Confirm title={`Wrap up ${closing.name}?`} yes="Wrap it up" onYes={async () => { if (await act({ type: "closeEvent", eventId: closing.id, claimed })) say(`${closing.name} is wrapped up`); }} onClose={() => setClosing(null)}>
           <p><b>Wait until everyone has opened their gifts.</b> What they were given comes off their wishlists, so they&apos;ll see what&apos;s gone.</p>
-          <p>Maybes are dropped. Anything nobody claimed, and anything in the store, stays for next time.</p>
+          <p>Maybes are dropped. Anything nobody claimed, and any spare gift nobody took over, stays for next time.</p>
           <fieldset>
             <legend>Gifts that were claimed, but never marked as purchased</legend>
             <label className="check"><input type="radio" name="claimed" checked={claimed === "given"} disabled={busy} onChange={() => setClaimed("given")} />Count them as given</label>

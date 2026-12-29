@@ -18,10 +18,10 @@ export default function SettleUp() {
     <div className="stack-lg">
       <div className="stack">
         <h1>Settle up</h1>
-        <p className="muted">For gifts you went in on together. Each one is split evenly between the people giving it.</p>
+        <p className="muted">For gifts you went in on together, and spare gifts someone took over. Each one is split evenly between the people giving it.</p>
       </div>
       {!open.length && !together.length && !nobody.length && (
-        <div className="empty"><p>Nothing to settle. Gifts from more than one of you show up here.</p></div>
+        <div className="empty"><p>Nothing to settle. Gifts you share, or take over from someone, show up here.</p></div>
       )}
 
       {open.map((b) => <Between key={b.ids.join()} b={b} />)}

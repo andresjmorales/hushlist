@@ -442,7 +442,7 @@ async function run(ctx: Ctx, a: Action): Promise<void> {
         const shoppers = [...ctx.people.keys()].filter((p) => !item.recipients.includes(p) && stateOf(p) !== "in");
         // A private idea in the store is still only for those who can see it.
         const inOnIt = shoppers.filter((p) => canSeeItem(ctx.people.get(p)!, item, ctx.groups));
-        tell(ctx, inOnIt, "New in the store", `${me.name} put out a gift for ${names(ctx, item.recipients)}.`, "/store");
+        tell(ctx, inOnIt, "A spare gift", `${me.name} has a gift for ${names(ctx, item.recipients)} that someone else could give.`, "/store");
       }
       return;
     }
@@ -501,13 +501,13 @@ async function run(ctx: Ctx, a: Action): Promise<void> {
     }
     case "takeFromStore": {
       const { claim, item, givers } = await getClaim(ctx, a.claimId);
-      if (!claim.in_store) throw new UserError("Too late, that's no longer in the store.", 409);
+      if (!claim.in_store) throw new UserError("Too late, that's no longer a spare gift.", 409);
       if (a.eventId !== undefined) await checkEvent(ctx, a.eventId, item.recipients);
       const takers = giversFor(ctx, a.from && [me.id, ...a.from], item.recipients);
       await tx`delete from wishlist.claim_givers where claim_id = ${claim.id}`;
       await putIn(ctx, claim.id, takers);
       await tx`update wishlist.claims set in_store = false, open_to_join = false, event_id = ${a.eventId === undefined ? claim.event_id : a.eventId} where id = ${claim.id}`;
-      tell(ctx, givers.map((g) => g.member_id), "Sold!", `${me.name} took your gift for ${names(ctx, item.recipients)} from the store.`, "/store");
+      tell(ctx, givers.map((g) => g.member_id), "Your spare gift is taken", `${me.name} is taking over your gift for ${names(ctx, item.recipients)}.`, "/store");
       tellPutDown(ctx, takers.filter((m) => !givers.some((g) => g.member_id === m)), item.recipients);
       return;
     }
