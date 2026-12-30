@@ -28,6 +28,7 @@ export default function Home() {
   const owing = balances(s).filter((b) => b.lines.length > 0);
   const nobody = unpaid(s).length;
   const alone = current(s).length === 1;
+  const toThank = s.thankYous.filter((t) => !t.thanked).length;
 
   return (
     <div className="stack-lg">
@@ -126,6 +127,7 @@ export default function Home() {
           </div>
         </div>
       )}
+      {toThank > 0 && <div className="nudge spread"><p className="grow">You have {toThank === 1 ? "a thank-you" : `${toThank} thank-yous`} to send.</p><Link className="btn sm" href="/thanks">See {toThank === 1 ? "it" : "them"}</Link></div>}
       {(owing.length > 0 || nobody > 0) && (
         <section className="stack">
           <div className="spread"><h2>Settle up</h2><Link className="btn sm" href="/settle">See it all</Link></div>

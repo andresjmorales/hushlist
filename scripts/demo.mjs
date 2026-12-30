@@ -96,4 +96,6 @@ await as("Juno", { ...sansTheo, body: "How big is the tent? I could go in on it"
 await as("Dad", { ...sansTheo, body: "Is anyone doing the pan?" });
 await as("Juno", { type: "say", kind: "dm", memberIds: [id.Olive, id.Juno], body: "Want to split something for Mom & Dad?" });
 
+for (const [giver, gift, thanked] of [["Aunt Rosa", "Blue scarf", false], ["Uncle Jim", "Bookshop gift card", false], ["The neighbors", "Cookies", true]]) await as("Olive", { type: "saveThankYou", thankYouId: null, giver, gift, thanked });
+
 console.log(`Demo family ready. Open this and pick anyone. Olive, the organizer, has the PIN 1234.\n${base}/join/${code}`);
