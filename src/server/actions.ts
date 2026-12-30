@@ -60,6 +60,9 @@ export const Action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("say"), kind: z.enum(["sans", "dm"]), memberIds: ids, body: text(4000).min(1), itemId: id.nullable().default(null) }),
   z.object({ type: z.literal("markRead"), kind: z.enum(["sans", "dm"]), memberIds: ids, lastId: z.number().int() }),
 
+  z.object({ type: z.literal("saveThankYou"), thankYouId: id.nullable(), giver: text(100).min(1, "Say who it's from."), gift: text(500), thanked: z.boolean().default(false) }),
+  z.object({ type: z.literal("removeThankYou"), thankYouId: id }),
+
   z.object({ type: z.literal("addMember"), name }),
   z.object({ type: z.literal("editMember"), memberId: id, name, address: text(500), homeFrom: z.iso.date().nullable(), about: text(2000), wrap: z.number().int().min(0).max(WRAPS - 1) }),
   z.object({ type: z.literal("editNotes"), memberId: id, about: text(2000) }),
@@ -592,11 +595,25 @@ async function run(ctx: Ctx, a: Action): Promise<void> {
       if (a.memberId === me.id) throw new UserError("You can't remove yourself. Another organizer can.");
       await tx`update wishlist.members set archived_at = now(), address = '', about = '', home_from = null, pin_hash = null where id = ${a.memberId}`;
       await tx`delete from wishlist.sessions where member_id = ${a.memberId}`;
+      await tx`delete from wishlist.thank_yous where member_id = ${a.memberId}`;
       await tx`delete from wishlist.unit_members where member_id = ${a.memberId}`;
       await tidyUnits(ctx);
       await tx`delete from wishlist.event_members where member_id = ${a.memberId}`;
       await tx`delete from wishlist.events e where family_id = ${familyId} and not everyone and closed_at is null
         and not exists (select 1 from wishlist.event_members where event_id = e.id)`;
+      return;
+    // Always matched on whose it is, since only they may touch it.
+    case "saveThankYou": {
+      if (!a.thankYouId) {
+        await tx`insert into wishlist.thank_yous (member_id, giver, gift, thanked) values (${me.id}, ${a.giver}, ${a.gift}, ${a.thanked})`;
+        return;
+      }
+      const done = await tx`update wishlist.thank_yous set giver = ${a.giver}, gift = ${a.gift}, thanked = ${a.thanked} where id = ${a.thankYouId} and member_id = ${me.id}`;
+      if (!done.count) throw NOT_FOUND();
+      return;
+    }
+    case "removeThankYou":
+      await tx`delete from wishlist.thank_yous where id = ${a.thankYouId} and member_id = ${me.id}`;
       return;
     case "setPin":
       if (a.pin === null && ctx.mustHavePin) throw new UserError(me.isOrganizer ? "Organizers need a PIN." : "Everyone here needs a PIN.");

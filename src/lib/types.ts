@@ -103,6 +103,15 @@ export interface State {
   /** Gifts the viewer could put back and can't otherwise see. */
   removed: Pick<Item, "id" | "title" | "isCard" | "recipients" | "closedEventId">[];
   rooms: Room[];
+  thankYous: ThankYou[]; // the viewer's own, newest first
+}
+
+/** A gift someone was given, by anyone, in the family or not. Nobody else sees it. */
+export interface ThankYou {
+  id: string;
+  giver: string;
+  gift: string;
+  thanked: boolean;
 }
 
 export interface Message {

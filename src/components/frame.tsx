@@ -11,7 +11,7 @@ import { useFamily } from "./family";
 import { MemberForm, PinForm, PinGate } from "./person-forms";
 import { RoomView, roomTitle, unreadIn } from "./room";
 
-const TITLES: Record<string, string> = { "/plans": "Gifts you're giving", "/store": "Spare gifts", "/chats": "Messages", "/people": "Family", "/settle": "Settle up", "/settings": "Settings", "/print": "Cards to hand over" };
+const TITLES: Record<string, string> = { "/plans": "Gifts you're giving", "/store": "Spare gifts", "/chats": "Messages", "/people": "Family", "/settle": "Settle up", "/thanks": "Thank-yous", "/settings": "Settings", "/print": "Cards to hand over" };
 
 /** What the browser calls this page, in tabs and history. */
 function pageTitle(s: State, path: string): string {
@@ -52,6 +52,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
           <Link href="/settle" className="navlink" aria-current={here("/settle")}>Settle up</Link>
+          <Link href="/thanks" className="navlink" aria-current={here("/thanks")}>Thank-yous</Link>
           {me.isOrganizer && <Link href="/settings" className="navlink" aria-current={here("/settings")}>Settings</Link>}
         </div>
         <div>
@@ -121,6 +122,7 @@ function Badge({ me }: { me: Member }) {
         <button className="navlink" onClick={() => { close(); setForm("details"); }}>Your details</button>
         <button className="navlink" onClick={() => { close(); setForm("pin"); }}>Your PIN</button>
         <Link href="/settle" className="navlink" onClick={close}>Settle up</Link>
+        <Link href="/thanks" className="navlink" onClick={close}>Thank-yous</Link>
         {me.isOrganizer && <Link href="/settings" className="navlink" onClick={close}>Family settings</Link>}
         <button className="btn" onClick={switchPerson}>Not {me.name}? Switch person</button>
         <button className="navlink" onClick={signOut}>Sign out of {s.family.name}</button>

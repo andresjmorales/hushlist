@@ -82,6 +82,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--ribbon); width
 fieldset:focus { outline: none; }
 fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; min-width: 0; }
 legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 0.4rem; }
+.two-up { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.8rem; }
 .check { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.95rem; cursor: pointer; }
 .check input { margin-top: 0.2rem; }
 .choice { display: flex; gap: 0.7rem; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 0.7rem; cursor: pointer; }

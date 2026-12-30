@@ -993,3 +993,37 @@ describe("settling up", () => {
     expect(await nets("juno")).toEqual({ "max+olive": 20, theo: 20 });
   });
 });
+
+describe("thank-yous", () => {
+  const thanks = async (n: Name) => (await see(n)).thankYous;
+
+  it("keeps them to whoever wrote them", async () => {
+    await doAs("max", { type: "saveThankYou", thankYouId: null, giver: "Aunt Rosa", gift: "Blue scarf" });
+    const [t] = await thanks("max");
+    expect(t).toMatchObject({ giver: "Aunt Rosa", gift: "Blue scarf", thanked: false });
+    // Olive shares a household with Max, and is an organizer.
+    for (const n of ["olive", "juno"] as const) {
+      expect(JSON.stringify(await see(n))).not.toContain("Rosa");
+      await expect(doAs(n, { type: "saveThankYou", thankYouId: t.id, giver: "Me", gift: "" })).rejects.toThrow(/not here/);
+      await doAs(n, { type: "removeThankYou", thankYouId: t.id });
+    }
+    expect(await thanks("max")).toEqual([t]);
+  });
+
+  it("can be checked off, changed and removed", async () => {
+    await doAs("juno", { type: "saveThankYou", thankYouId: null, giver: "Aunt Rosa", gift: "" });
+    await doAs("juno", { type: "saveThankYou", thankYouId: null, giver: "Uncle Jim", gift: "Socks" });
+    const [jim, rosa] = await thanks("juno");
+    await doAs("juno", { type: "saveThankYou", thankYouId: rosa.id, giver: "Aunt Rosa", gift: "Scarf", thanked: true });
+    expect(await thanks("juno")).toEqual([jim, { id: rosa.id, giver: "Aunt Rosa", gift: "Scarf", thanked: true }]);
+    await doAs("juno", { type: "removeThankYou", thankYouId: jim.id });
+    expect(await thanks("juno")).toMatchObject([{ giver: "Aunt Rosa" }]);
+    expect(() => Action.parse({ type: "saveThankYou", thankYouId: null, giver: " ", gift: "Socks" })).toThrow();
+  });
+
+  it("go when their owner is removed from the family", async () => {
+    await doAs("theo", { type: "saveThankYou", thankYouId: null, giver: "Aunt Rosa", gift: "Scarf" });
+    await doAs("olive", { type: "removeMember", memberId: id("theo") });
+    expect(await db()`select 1 from wishlist.thank_yous where member_id = ${id("theo")}`).toHaveLength(0);
+  });
+});

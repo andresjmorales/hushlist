@@ -78,6 +78,9 @@ export async function loadState(tx: Tx, me: Me): Promise<State> {
       order by m.id desc limit 1) l on true
     where c.family_id = ${fid} order by l.id desc nulls last`;
 
+  // Theirs alone: not for their household, nor an organizer.
+  const thankYous = await tx`select id, giver, gift, thanked from wishlist.thank_yous where member_id = ${me.id} order by created_at desc`;
+
   const members: Member[] = memberRows.map((m) => ({
     id: m.id,
     name: m.name,
@@ -186,5 +189,6 @@ export async function loadState(tx: Tx, me: Me): Promise<State> {
     history,
     removed,
     rooms,
+    thankYous: thankYous.map((t) => ({ id: t.id, giver: t.giver, gift: t.gift, thanked: t.thanked })),
   };
 }
